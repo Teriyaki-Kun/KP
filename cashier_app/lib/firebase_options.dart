@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -57,6 +54,14 @@ class DefaultFirebaseOptions {
     appId: '1:191238475896:android:433a0de219d9cd5571dd8d',
     messagingSenderId: '191238475896',
     projectId: 'kp-cashier-app',
+    storageBucket: 'kp-cashier-app.firebasestorage.app',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyAGkJcZSFTzEqwrX_Q3F5DA1Cgb3c5K6cM',
+    appId: '1:191238475896:web:bbb0c884579b1e9d71dd8d',
+    messagingSenderId: '191238475896',
+    projectId: 'kp-cashier-app',
+    authDomain: 'kp-cashier-app.firebaseapp.com',
     storageBucket: 'kp-cashier-app.firebasestorage.app',
   );
 }

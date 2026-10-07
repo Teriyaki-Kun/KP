@@ -83,7 +83,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           color: Theme.of(context)
                               .colorScheme
                               .onSurfaceVariant
-                              .withOpacity(0.4),
+                              .withValues(alpha: 0.4),
                         ),
                         const SizedBox(height: 16),
                         Text(

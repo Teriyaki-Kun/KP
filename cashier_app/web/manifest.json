@@ -1,13 +1,14 @@
 {
-    "name": "cashier_app",
-    "short_name": "cashier_app",
+    "name": "KP Cashier",
+    "short_name": "KP Cashier",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#ffffff",
+    "theme_color": "#4CAF50",
+    "description": "Aplikasi kasir untuk manajemen produk dan transaksi.",
+    "orientation": "any",
     "prefer_related_applications": false,
+    "categories": ["business", "productivity"],
     "icons": [
         {
             "src": "icons/Icon-192.png",

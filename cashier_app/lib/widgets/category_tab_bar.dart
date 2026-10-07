@@ -23,7 +23,7 @@ class CategoryTabBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: allCategories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (context, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final cat = allCategories[index];
           final isSelected = cat == selectedCategory;
@@ -40,7 +40,7 @@ class CategoryTabBar extends StatelessWidget {
             side: BorderSide(
               color: isSelected
                   ? colorScheme.primary
-                  : colorScheme.outline.withOpacity(0.4),
+                  : colorScheme.outline.withValues(alpha: 0.4),
             ),
           );
         },

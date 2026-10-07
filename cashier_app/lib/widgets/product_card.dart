@@ -35,10 +35,10 @@ class ProductCard extends StatelessWidget {
                   ? CachedNetworkImage(
                       imageUrl: product.imageUrl!,
                       fit: BoxFit.cover,
-                      placeholder: (_, __) => _PlaceholderImage(
+                      placeholder: (context, _) => _PlaceholderImage(
                         category: product.category,
                       ),
-                      errorWidget: (_, __, ___) => _PlaceholderImage(
+                      errorWidget: (context, url, err) => _PlaceholderImage(
                         category: product.category,
                       ),
                     )
@@ -128,7 +128,7 @@ class _PlaceholderImage extends StatelessWidget {
         child: Icon(
           _iconForCategory(category),
           size: 48,
-          color: colorScheme.onSurfaceVariant.withOpacity(0.5),
+          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
         ),
       ),
     );
