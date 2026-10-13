@@ -1,14 +1,15 @@
+import 'package:cashier_app/screens/dashboard_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'firebase_options.dart';
-import 'screens/catalog_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  runApp(const CashierApp());
+  await initializeDateFormatting('id_ID');
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const ProviderScope(child: CashierApp()));
 }
 
 class CashierApp extends StatelessWidget {
@@ -25,16 +26,14 @@ class CashierApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
         useMaterial3: true,
-        cardTheme: const CardThemeData(
-          elevation: 2,
-        ),
+        cardTheme: const CardThemeData(elevation: 2),
         appBarTheme: const AppBarTheme(
           centerTitle: false,
           elevation: 0,
           scrolledUnderElevation: 1,
         ),
       ),
-      home: const CatalogScreen(),
+      home: const DashboardScreen(),
     );
   }
 }
