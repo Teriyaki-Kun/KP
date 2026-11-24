@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:intl/intl.dart';
 import '../models/product.dart';
-
-final _currencyFormatter = NumberFormat.currency(
-  locale: 'id_ID',
-  symbol: 'Rp ',
-  decimalDigits: 0,
-);
+import '../utils/currency_formatter.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
-  const ProductCard({super.key, required this.product});
+  const ProductCard({
+    super.key,
+    required this.product,
+    this.onEdit,
+    this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,23 +27,73 @@ class ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product image
+          // Product image with optional popup menu
           Expanded(
             flex: 3,
-            child: SizedBox(
-              width: double.infinity,
-              child: product.imageUrl != null && product.imageUrl!.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: product.imageUrl!,
-                      fit: BoxFit.cover,
-                      placeholder: (context, _) => _PlaceholderImage(
-                        category: product.category,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                product.imageUrl != null && product.imageUrl!.isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: product.imageUrl!,
+                        fit: BoxFit.cover,
+                        placeholder: (context, _) =>
+                            _PlaceholderImage(category: product.category),
+                        errorWidget: (context, url, err) =>
+                            _PlaceholderImage(category: product.category),
+                      )
+                    : _PlaceholderImage(category: product.category),
+
+                // Edit / Delete popup menu
+                if (onEdit != null || onDelete != null)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: PopupMenuButton<String>(
+                      icon: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.more_vert,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
-                      errorWidget: (context, url, err) => _PlaceholderImage(
-                        category: product.category,
-                      ),
-                    )
-                  : _PlaceholderImage(category: product.category),
+                      onSelected: (value) {
+                        if (value == 'edit') onEdit?.call();
+                        if (value == 'delete') onDelete?.call();
+                      },
+                      itemBuilder: (_) => [
+                        if (onEdit != null)
+                          const PopupMenuItem(
+                            value: 'edit',
+                            child: ListTile(
+                              leading: Icon(Icons.edit),
+                              title: Text('Edit'),
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                            ),
+                          ),
+                        if (onDelete != null)
+                          const PopupMenuItem(
+                            value: 'delete',
+                            child: ListTile(
+                              leading:
+                                  Icon(Icons.delete, color: Colors.red),
+                              title: Text('Hapus',
+                                  style:
+                                      TextStyle(color: Colors.red)),
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ),
 
@@ -67,7 +118,7 @@ class ProductCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        _currencyFormatter.format(product.price),
+                        formatCurrency(product.price),
                         style: textTheme.bodyMedium?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.bold,
@@ -106,18 +157,11 @@ class _PlaceholderImage extends StatelessWidget {
 
   const _PlaceholderImage({required this.category});
 
-  IconData _iconForCategory(String cat) {
-    switch (cat.toLowerCase()) {
-      case 'food':
-        return Icons.restaurant;
-      case 'drinks':
-        return Icons.local_drink;
-      case 'snacks':
-        return Icons.cookie;
-      default:
-        return Icons.storefront;
-    }
-  }
+  static const _categoryIcons = <String, IconData>{
+    'food': Icons.restaurant,
+    'drinks': Icons.local_drink,
+    'snacks': Icons.cookie,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +170,7 @@ class _PlaceholderImage extends StatelessWidget {
       color: colorScheme.surfaceContainerHighest,
       child: Center(
         child: Icon(
-          _iconForCategory(category),
+          _categoryIcons[category.toLowerCase()] ?? Icons.storefront,
           size: 48,
           color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
         ),

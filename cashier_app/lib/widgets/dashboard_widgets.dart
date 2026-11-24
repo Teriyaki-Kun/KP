@@ -1,15 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cashier_app/providers/dashboard_providers.dart';
+import 'package:cashier_app/utils/currency_formatter.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-String formatDashboardCurrency(num value) => NumberFormat.currency(
-  locale: 'id_ID',
-  symbol: 'Rp ',
-  decimalDigits: 0,
-).format(value);
+/// Backward-compatible alias used by dashboard_screen & penjualan_screen.
+String formatDashboardCurrency(num value) => formatCurrency(value);
 
 class StatCard extends StatelessWidget {
   const StatCard({
@@ -103,8 +101,10 @@ class ChartCard extends StatelessWidget {
             SizedBox(
               height: 180,
               child: data.when(
-                data: (entries) => _BarChart(entries: entries, color: color),
-                loading: () => const Center(child: CircularProgressIndicator()),
+                data: (entries) =>
+                    _BarChart(entries: entries, color: color),
+                loading: () =>
+                    const Center(child: CircularProgressIndicator()),
                 error: (error, _) =>
                     Center(child: Text('Gagal memuat: $error')),
               ),
@@ -127,7 +127,8 @@ class _BarChart extends StatelessWidget {
     final maxVal = entries.fold<int>(0, (max, entry) {
       return entry.value > max ? entry.value : max;
     });
-    const hidden = AxisTitles(sideTitles: SideTitles(showTitles: false));
+    const hidden =
+        AxisTitles(sideTitles: SideTitles(showTitles: false));
 
     return BarChart(
       BarChartData(
@@ -160,14 +161,15 @@ class _BarChart extends StatelessWidget {
         ),
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
-            getTooltipItem: (group, groupIndex, rod, rodIndex) =>
-                BarTooltipItem(
-                  formatDashboardCurrency(rod.toY),
-                  const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+            getTooltipItem:
+                (group, groupIndex, rod, rodIndex) =>
+                    BarTooltipItem(
+                      formatCurrency(rod.toY),
+                      const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
           ),
         ),
         barGroups: [
@@ -192,7 +194,8 @@ class _BarChart extends StatelessWidget {
 class RecentSalesWidget extends StatelessWidget {
   const RecentSalesWidget(this.sales, {super.key});
 
-  final AsyncValue<List<QueryDocumentSnapshot<Map<String, dynamic>>>> sales;
+  final AsyncValue<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
+      sales;
 
   @override
   Widget build(BuildContext context) {
@@ -219,12 +222,13 @@ class RecentSalesWidget extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.receipt_long),
                 title: Text(
-                  formatDashboardCurrency((doc['total'] as num?) ?? 0),
+                  formatCurrency((doc['total'] as num?) ?? 0),
                 ),
                 subtitle: Text(
                   [
                     if (doc.data()['waktu'] is Timestamp)
-                      timeFormat.format((doc['waktu'] as Timestamp).toDate()),
+                      timeFormat.format(
+                          (doc['waktu'] as Timestamp).toDate()),
                     if (doc.data()['metodeBayar'] != null)
                       '${doc['metodeBayar']}',
                   ].join(' • '),
@@ -240,7 +244,8 @@ class RecentSalesWidget extends StatelessWidget {
 class LowStockWidget extends StatelessWidget {
   const LowStockWidget(this.items, {super.key});
 
-  final AsyncValue<List<QueryDocumentSnapshot<Map<String, dynamic>>>> items;
+  final AsyncValue<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
+      items;
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +276,8 @@ class LowStockWidget extends StatelessWidget {
                 title: Text('${doc.data()['nama'] ?? '-'}'),
                 trailing: Text(
                   'Sisa ${doc.data()['stok'] ?? 0} ${doc.data()['satuan'] ?? ''}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style:
+                      const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
           ],

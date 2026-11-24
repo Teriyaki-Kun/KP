@@ -38,4 +38,40 @@ class Product {
       'isAvailable': isAvailable,
     };
   }
+
+  Product copyWith({
+    String? id,
+    String? name,
+    double? price,
+    String? category,
+    String? imageUrl,
+    bool? isAvailable,
+  }) {
+    return Product(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      price: price ?? this.price,
+      category: category ?? this.category,
+      imageUrl: imageUrl ?? this.imageUrl,
+      isAvailable: isAvailable ?? this.isAvailable,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Product &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          price == other.price &&
+          category == other.category &&
+          imageUrl == other.imageUrl &&
+          isAvailable == other.isAvailable;
+
+  @override
+  int get hashCode => Object.hash(id, name, price, category, imageUrl, isAvailable);
+
+  @override
+  String toString() => 'Product(id: $id, name: $name, price: $price)';
 }

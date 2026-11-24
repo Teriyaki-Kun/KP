@@ -1,23 +1,21 @@
+import 'package:cashier_app/providers/product_providers.dart';
+import 'package:cashier_app/screens/edit_product_screen.dart';
 import 'package:flutter/material.dart';
-import '../models/product.dart';
-import '../services/product_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../widgets/category_tab_bar.dart';
 import '../widgets/product_card.dart';
 import 'add_product_screen.dart';
 
-class CatalogScreen extends StatefulWidget {
+class CatalogScreen extends ConsumerWidget {
   const CatalogScreen({super.key});
 
   @override
-  State<CatalogScreen> createState() => _CatalogScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final service = ref.watch(productServiceProvider);
+    final categories = ref.watch(categoriesProvider);
+    final products = ref.watch(filteredProductsProvider);
+    final selectedCategory = ref.watch(selectedCategoryProvider);
 
-class _CatalogScreenState extends State<CatalogScreen> {
-  final ProductService _service = ProductService();
-  String _selectedCategory = 'All';
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Katalog Produk'),
@@ -29,7 +27,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => AddProductScreen(service: _service),
+                builder: (_) => AddProductScreen(service: service),
               ),
             ),
           ),
@@ -40,39 +38,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
           const SizedBox(height: 12),
 
           // Category filter tabs
-          StreamBuilder<List<String>>(
-            stream: _service.streamCategories(),
-            builder: (context, snapshot) {
-              final categories = snapshot.data ?? [];
-              return CategoryTabBar(
-                categories: categories,
-                selectedCategory: _selectedCategory,
-                onCategorySelected: (cat) =>
-                    setState(() => _selectedCategory = cat),
-              );
-            },
+          categories.when(
+            data: (cats) => CategoryTabBar(
+              categories: cats,
+              selectedCategory: selectedCategory,
+              onCategorySelected: (cat) =>
+                  ref.read(selectedCategoryProvider.notifier).state = cat,
+            ),
+            loading: () => const SizedBox(height: 44),
+            error: (_, _) => const SizedBox.shrink(),
           ),
 
           const SizedBox(height: 12),
 
           // Product grid
           Expanded(
-            child: StreamBuilder<List<Product>>(
-              stream: _service.streamProducts(category: _selectedCategory),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Text('Gagal memuat produk: ${snapshot.error}'),
-                  );
-                }
-
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                final products = snapshot.data ?? [];
-
-                if (products.isEmpty) {
+            child: products.when(
+              data: (productList) {
+                if (productList.isEmpty) {
                   return Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -88,11 +71,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         const SizedBox(height: 16),
                         Text(
                           'Belum ada produk',
-                          style: Theme.of(context).textTheme.titleMedium,
+                          style:
+                              Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
                         TextButton.icon(
-                          onPressed: () => _service.seedSampleData(),
+                          onPressed: () => service.seedSampleData(),
                           icon: const Icon(Icons.auto_fix_high),
                           label: const Text('Muat data contoh'),
                         ),
@@ -102,7 +86,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 }
 
                 return GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  padding:
+                      const EdgeInsets.fromLTRB(16, 0, 16, 80),
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -110,11 +95,74 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     mainAxisSpacing: 12,
                     childAspectRatio: 0.75,
                   ),
-                  itemCount: products.length,
-                  itemBuilder: (context, index) =>
-                      ProductCard(product: products[index]),
+                  itemCount: productList.length,
+                  itemBuilder: (context, index) {
+                    final product = productList[index];
+                    return ProductCard(
+                      product: product,
+                      onEdit: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => EditProductScreen(
+                            product: product,
+                            service: service,
+                          ),
+                        ),
+                      ),
+                      onDelete: () async {
+                        final confirmed =
+                            await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Hapus Produk'),
+                            content: Text(
+                              'Yakin ingin menghapus "${product.name}"?',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(ctx, false),
+                                child: const Text('Batal'),
+                              ),
+                              FilledButton(
+                                onPressed: () =>
+                                    Navigator.pop(ctx, true),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor:
+                                      Theme.of(context)
+                                          .colorScheme
+                                          .error,
+                                ),
+                                child: const Text('Hapus'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirmed == true &&
+                            context.mounted) {
+                          await service
+                              .deleteProduct(product.id);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  '"${product.name}" telah dihapus',
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      },
+                    );
+                  },
                 );
               },
+              loading: () =>
+                  const Center(child: CircularProgressIndicator()),
+              error: (error, _) => Center(
+                child: Text('Gagal memuat produk: $error'),
+              ),
             ),
           ),
         ],
@@ -123,7 +171,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => AddProductScreen(service: _service),
+            builder: (_) => AddProductScreen(service: service),
           ),
         ),
         icon: const Icon(Icons.add),

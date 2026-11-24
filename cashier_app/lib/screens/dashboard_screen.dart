@@ -1,5 +1,6 @@
 import 'package:cashier_app/providers/dashboard_providers.dart';
 import 'package:cashier_app/screens/penjualan_screen.dart';
+import 'package:cashier_app/screens/sale_history_screen.dart';
 import 'package:cashier_app/widgets/dashboard_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +29,8 @@ class DashboardScreen extends ConsumerWidget {
         children: [
           GridView.count(
             crossAxisCount: 2,
-            shrinkWrap: true,            
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             childAspectRatio: 1.6,
@@ -52,7 +54,8 @@ class DashboardScreen extends ConsumerWidget {
                 title: 'Transaksi Hari Ini',
                 icon: Icons.receipt_long,
                 color: Colors.indigo,
-                value: _value(today, (summary) => '${summary.transaksi}'),
+                value: _value(
+                    today, (summary) => '${summary.transaksi}'),
               ),
               StatCard(
                 title: 'Pendapatan Bulan Ini',
@@ -77,13 +80,33 @@ class DashboardScreen extends ConsumerWidget {
             color: Colors.orange,
           ),
           const SizedBox(height: 20),
-          Text('Transaksi Terbaru', style: theme.textTheme.titleMedium),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Transaksi Terbaru',
+                  style: theme.textTheme.titleMedium),
+              TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const SaleHistoryScreen(),
+                  ),
+                ),
+                child: const Text('Lihat Semua'),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
-          Card(child: RecentSalesWidget(ref.watch(recentSalesProvider))),
+          Card(
+              child: RecentSalesWidget(
+                  ref.watch(recentSalesProvider))),
           const SizedBox(height: 20),
-          Text('Stok Menipis', style: theme.textTheme.titleMedium),
+          Text('Stok Menipis',
+              style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          Card(child: LowStockWidget(ref.watch(lowStockProvider))),
+          Card(
+              child:
+                  LowStockWidget(ref.watch(lowStockProvider))),
         ],
       ),
     );

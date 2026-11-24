@@ -1,4 +1,5 @@
 import 'package:cashier_app/providers/dashboard_providers.dart';
+import 'package:cashier_app/utils/currency_formatter.dart';
 import 'package:cashier_app/widgets/dashboard_widgets.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -19,18 +20,21 @@ class SalesTodayScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Penjualan Hari Ini')),
       body: sales.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () =>
+            const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Gagal memuat penjualan hari ini: $error'),
+            child: Text(
+                'Gagal memuat penjualan hari ini: $error'),
           ),
         ),
         data: (docs) {
           final total = docs.fold<num>(
             0,
             (runningTotal, doc) =>
-                runningTotal + ((doc.data()['total'] as num?) ?? 0),
+                runningTotal +
+                ((doc.data()['total'] as num?) ?? 0),
           );
 
           return ListView(
@@ -40,17 +44,24 @@ class SalesTodayScreen extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
                     children: [
                       Text(
                         dateLabel,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         formatDashboardCurrency(total),
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineMedium
+                            ?.copyWith(
+                                fontWeight:
+                                    FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text('${docs.length} transaksi'),
@@ -61,24 +72,31 @@ class SalesTodayScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               Text(
                 'Daftar Transaksi',
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium,
               ),
               const SizedBox(height: 8),
               if (docs.isEmpty)
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('Belum ada penjualan hari ini'),
+                    child: Text(
+                        'Belum ada penjualan hari ini'),
                   ),
                 )
               else
                 Card(
                   child: Column(
                     children: [
-                      for (var index = 0; index < docs.length; index++) ...[
-                        _SaleTodayTile(sale: docs[index]),
+                      for (var index = 0;
+                          index < docs.length;
+                          index++) ...[
+                        _SaleTodayTile(
+                            sale: docs[index]),
                         if (index < docs.length - 1)
-                          const Divider(height: 1, indent: 72),
+                          const Divider(
+                              height: 1, indent: 72),
                       ],
                     ],
                   ),
@@ -101,15 +119,21 @@ class _SaleTodayTile extends StatelessWidget {
     final data = sale.data();
     final rawTime = data['waktu'];
     final time = rawTime is Timestamp
-        ? DateFormat('HH:mm', 'id_ID').format(rawTime.toDate())
+        ? DateFormat('HH:mm', 'id_ID')
+            .format(rawTime.toDate())
         : 'Waktu tidak tersedia';
     final paymentMethod = data['metodeBayar'];
 
     return ListTile(
-      leading: const Icon(Icons.receipt_long, color: Colors.teal),
-      title: Text(formatDashboardCurrency((data['total'] as num?) ?? 0)),
+      leading:
+          const Icon(Icons.receipt_long, color: Colors.teal),
+      title: Text(
+          formatCurrency((data['total'] as num?) ?? 0)),
       subtitle: Text(
-        [time, if (paymentMethod != null) '$paymentMethod'].join(' • '),
+        [
+          time,
+          if (paymentMethod != null) '$paymentMethod',
+        ].join(' • '),
       ),
     );
   }

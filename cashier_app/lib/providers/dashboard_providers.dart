@@ -26,7 +26,8 @@ final monthProvider = StreamProvider.autoDispose<Summary>((ref) {
 });
 
 /// Penjualan 7 hari terakhir. Hari tanpa transaksi diisi 0.
-final weeklyProvider = StreamProvider.autoDispose<ChartData>((ref) {
+/// Uses keepAlive so chart data is not re-fetched on every navigation.
+final weeklyProvider = StreamProvider<ChartData>((ref) {
   final now = DateTime.now();
   final days = [
     for (var i = 6; i >= 0; i--) DateTime(now.year, now.month, now.day - i),
@@ -51,7 +52,8 @@ final weeklyProvider = StreamProvider.autoDispose<ChartData>((ref) {
 });
 
 /// Pendapatan 6 bulan terakhir. Bulan tanpa transaksi diisi 0.
-final monthlyProvider = StreamProvider.autoDispose<ChartData>((ref) {
+/// Uses keepAlive so chart data is not re-fetched on every navigation.
+final monthlyProvider = StreamProvider<ChartData>((ref) {
   final now = DateTime.now();
   final months = [
     for (var i = 5; i >= 0; i--) DateTime(now.year, now.month - i, 1),
