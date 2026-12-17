@@ -19,9 +19,9 @@ class CartItem {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is CartItem &&
-          product.id == other.product.id &&
+          product == other.product &&
           quantity == other.quantity;
 
   @override
-  int get hashCode => Object.hash(product.id, quantity);
+  int get hashCode => Object.hash(product, quantity);
 }

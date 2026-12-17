@@ -1,4 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cashier_app/models/product.dart';
+import 'package:cashier_app/models/sale.dart';
 import 'package:cashier_app/providers/dashboard_providers.dart';
 import 'package:cashier_app/utils/currency_formatter.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -194,8 +195,7 @@ class _BarChart extends StatelessWidget {
 class RecentSalesWidget extends StatelessWidget {
   const RecentSalesWidget(this.sales, {super.key});
 
-  final AsyncValue<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
-      sales;
+  final AsyncValue<List<Sale>> sales;
 
   @override
   Widget build(BuildContext context) {
@@ -208,8 +208,8 @@ class RecentSalesWidget extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Text('Gagal memuat: $error'),
       ),
-      data: (docs) {
-        if (docs.isEmpty) {
+      data: (list) {
+        if (list.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16),
             child: Text('Belum ada transaksi'),
@@ -218,20 +218,12 @@ class RecentSalesWidget extends StatelessWidget {
         final timeFormat = DateFormat('d MMM, HH:mm', 'id_ID');
         return Column(
           children: [
-            for (final doc in docs)
+            for (final sale in list)
               ListTile(
                 leading: const Icon(Icons.receipt_long),
-                title: Text(
-                  formatCurrency((doc['total'] as num?) ?? 0),
-                ),
+                title: Text(formatCurrency(sale.total)),
                 subtitle: Text(
-                  [
-                    if (doc.data()['waktu'] is Timestamp)
-                      timeFormat.format(
-                          (doc['waktu'] as Timestamp).toDate()),
-                    if (doc.data()['metodeBayar'] != null)
-                      '${doc['metodeBayar']}',
-                  ].join(' • '),
+                  '${timeFormat.format(sale.createdAt)} • ${sale.paymentMethod}',
                 ),
               ),
           ],
@@ -244,8 +236,7 @@ class RecentSalesWidget extends StatelessWidget {
 class LowStockWidget extends StatelessWidget {
   const LowStockWidget(this.items, {super.key});
 
-  final AsyncValue<List<QueryDocumentSnapshot<Map<String, dynamic>>>>
-      items;
+  final AsyncValue<List<Product>> items;
 
   @override
   Widget build(BuildContext context) {
@@ -258,8 +249,8 @@ class LowStockWidget extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Text('Gagal memuat: $error'),
       ),
-      data: (docs) {
-        if (docs.isEmpty) {
+      data: (products) {
+        if (products.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(16),
             child: Text('Semua stok aman'),
@@ -267,17 +258,16 @@ class LowStockWidget extends StatelessWidget {
         }
         return Column(
           children: [
-            for (final doc in docs)
+            for (final product in products.take(5))
               ListTile(
                 leading: const Icon(
                   Icons.warning_amber_rounded,
                   color: Colors.amber,
                 ),
-                title: Text('${doc.data()['nama'] ?? '-'}'),
+                title: Text(product.name),
                 trailing: Text(
-                  'Sisa ${doc.data()['stok'] ?? 0} ${doc.data()['satuan'] ?? ''}',
-                  style:
-                      const TextStyle(fontWeight: FontWeight.bold),
+                  'Sisa ${product.stock} ${product.unit}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
           ],

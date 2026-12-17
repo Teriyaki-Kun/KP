@@ -1,7 +1,7 @@
+import 'package:cashier_app/models/sale.dart';
 import 'package:cashier_app/providers/dashboard_providers.dart';
 import 'package:cashier_app/utils/currency_formatter.dart';
 import 'package:cashier_app/widgets/dashboard_widgets.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -29,12 +29,11 @@ class SalesTodayScreen extends ConsumerWidget {
                 'Gagal memuat penjualan hari ini: $error'),
           ),
         ),
-        data: (docs) {
-          final total = docs.fold<num>(
+        data: (salesList) {
+          final total = salesList.fold<double>(
             0,
-            (runningTotal, doc) =>
-                runningTotal +
-                ((doc.data()['total'] as num?) ?? 0),
+            (runningTotal, sale) =>
+                runningTotal + (sale.isCancelled ? 0 : sale.total),
           );
 
           return ListView(
@@ -64,7 +63,7 @@ class SalesTodayScreen extends ConsumerWidget {
                                     FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
-                      Text('${docs.length} transaksi'),
+                      Text('${salesList.length} transaksi'),
                     ],
                   ),
                 ),
@@ -77,7 +76,7 @@ class SalesTodayScreen extends ConsumerWidget {
                     .titleMedium,
               ),
               const SizedBox(height: 8),
-              if (docs.isEmpty)
+              if (salesList.isEmpty)
                 const Card(
                   child: Padding(
                     padding: EdgeInsets.all(16),
@@ -90,11 +89,11 @@ class SalesTodayScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       for (var index = 0;
-                          index < docs.length;
+                          index < salesList.length;
                           index++) ...[
                         _SaleTodayTile(
-                            sale: docs[index]),
-                        if (index < docs.length - 1)
+                            sale: salesList[index]),
+                        if (index < salesList.length - 1)
                           const Divider(
                               height: 1, indent: 72),
                       ],
@@ -112,29 +111,16 @@ class SalesTodayScreen extends ConsumerWidget {
 class _SaleTodayTile extends StatelessWidget {
   const _SaleTodayTile({required this.sale});
 
-  final QueryDocumentSnapshot<Map<String, dynamic>> sale;
+  final Sale sale;
 
   @override
   Widget build(BuildContext context) {
-    final data = sale.data();
-    final rawTime = data['waktu'];
-    final time = rawTime is Timestamp
-        ? DateFormat('HH:mm', 'id_ID')
-            .format(rawTime.toDate())
-        : 'Waktu tidak tersedia';
-    final paymentMethod = data['metodeBayar'];
+    final time = DateFormat('HH:mm', 'id_ID').format(sale.createdAt);
 
     return ListTile(
-      leading:
-          const Icon(Icons.receipt_long, color: Colors.teal),
-      title: Text(
-          formatCurrency((data['total'] as num?) ?? 0)),
-      subtitle: Text(
-        [
-          time,
-          if (paymentMethod != null) '$paymentMethod',
-        ].join(' • '),
-      ),
+      leading: const Icon(Icons.receipt_long, color: Colors.teal),
+      title: Text(formatCurrency(sale.total)),
+      subtitle: Text('$time • ${sale.paymentMethod}'),
     );
   }
 }

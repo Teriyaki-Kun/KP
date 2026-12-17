@@ -1,11 +1,26 @@
-import 'package:cashier_app/models/dashboard_summary.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../models/dashboard_summary.dart';
+import '../models/sale.dart';
+import '../services/sale_service.dart';
 
 final _db = FirebaseFirestore.instance;
 
 typedef ChartData = List<MapEntry<String, int>>;
+
+/// Pilihan rentang waktu untuk halaman Riwayat Transaksi.
+enum HistoryPeriod {
+  today('Hari Ini'),
+  last7Days('7 Hari'),
+  thisMonth('Bulan Ini'),
+  customDate('Pilih Tanggal');
+
+  const HistoryPeriod(this.label);
+  final String label;
+}
+
+final saleServiceProvider = Provider<SaleService>((_) => SaleService());
 
 final todayProvider = StreamProvider.autoDispose<Summary>((ref) {
   final id = DateFormat('yyyy-MM-dd').format(DateTime.now());
@@ -26,7 +41,6 @@ final monthProvider = StreamProvider.autoDispose<Summary>((ref) {
 });
 
 /// Penjualan 7 hari terakhir. Hari tanpa transaksi diisi 0.
-/// Uses keepAlive so chart data is not re-fetched on every navigation.
 final weeklyProvider = StreamProvider<ChartData>((ref) {
   final now = DateTime.now();
   final days = [
@@ -52,7 +66,6 @@ final weeklyProvider = StreamProvider<ChartData>((ref) {
 });
 
 /// Pendapatan 6 bulan terakhir. Bulan tanpa transaksi diisi 0.
-/// Uses keepAlive so chart data is not re-fetched on every navigation.
 final monthlyProvider = StreamProvider<ChartData>((ref) {
   final now = DateTime.now();
   final months = [
@@ -77,46 +90,57 @@ final monthlyProvider = StreamProvider<ChartData>((ref) {
       });
 });
 
-final recentSalesProvider =
-    StreamProvider.autoDispose<
-      List<QueryDocumentSnapshot<Map<String, dynamic>>>
-    >((ref) {
-      return _db
-          .collection('sales')
-          .orderBy('waktu', descending: true)
-          .limit(5)
-          .snapshots()
-          .map((s) => s.docs);
-    });
+/// 5 transaksi terbaru bertipe kuat [Sale].
+final recentSalesProvider = StreamProvider.autoDispose<List<Sale>>((ref) {
+  final service = ref.watch(saleServiceProvider);
+  return service.streamRecentSales(limit: 5);
+});
 
-final salesTodayProvider =
-    StreamProvider.autoDispose<
-      List<QueryDocumentSnapshot<Map<String, dynamic>>>
-    >((ref) {
-      final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final startOfTomorrow = startOfDay.add(const Duration(days: 1));
+/// Transaksi hari ini bertipe kuat [Sale].
+final salesTodayProvider = StreamProvider.autoDispose<List<Sale>>((ref) {
+  final service = ref.watch(saleServiceProvider);
+  final now = DateTime.now();
+  final start = DateTime(now.year, now.month, now.day);
+  final end = start.add(const Duration(days: 1));
+  return service.streamSalesByRange(start, end);
+});
 
-      return _db
-          .collection('sales')
-          .where(
-            'waktu',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
-          )
-          .where('waktu', isLessThan: Timestamp.fromDate(startOfTomorrow))
-          .orderBy('waktu', descending: true)
-          .snapshots()
-          .map((snapshot) => snapshot.docs);
-    });
+// ── Filter Riwayat Transaksi ──────────────────────────────────────────────
 
-final lowStockProvider =
-    StreamProvider.autoDispose<
-      List<QueryDocumentSnapshot<Map<String, dynamic>>>
-    >((ref) {
-      return _db
-          .collection('products')
-          .where('stokMenipis', isEqualTo: true)
-          .limit(5)
-          .snapshots()
-          .map((s) => s.docs);
-    });
+final historyPeriodProvider = StateProvider<HistoryPeriod>(
+  (_) => HistoryPeriod.today,
+);
+
+final historyCustomDateProvider = StateProvider<DateTime>((_) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+});
+
+final historyDateRangeProvider = Provider<(DateTime, DateTime)>((ref) {
+  final period = ref.watch(historyPeriodProvider);
+  final customDate = ref.watch(historyCustomDateProvider);
+  final now = DateTime.now();
+  final todayStart = DateTime(now.year, now.month, now.day);
+
+  return switch (period) {
+    HistoryPeriod.today => (todayStart, todayStart.add(const Duration(days: 1))),
+    HistoryPeriod.last7Days => (
+        todayStart.subtract(const Duration(days: 6)),
+        todayStart.add(const Duration(days: 1)),
+      ),
+    HistoryPeriod.thisMonth => (
+        DateTime(now.year, now.month, 1),
+        DateTime(now.year, now.month + 1, 1),
+      ),
+    HistoryPeriod.customDate => (
+        DateTime(customDate.year, customDate.month, customDate.day),
+        DateTime(customDate.year, customDate.month, customDate.day + 1),
+      ),
+  };
+});
+
+final historySalesProvider = StreamProvider.autoDispose<List<Sale>>((ref) {
+  final service = ref.watch(saleServiceProvider);
+  final (start, end) = ref.watch(historyDateRangeProvider);
+  return service.streamSalesByRange(start, end);
+});

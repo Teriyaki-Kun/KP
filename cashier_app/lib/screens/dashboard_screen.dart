@@ -1,4 +1,5 @@
 import 'package:cashier_app/providers/dashboard_providers.dart';
+import 'package:cashier_app/providers/product_providers.dart';
 import 'package:cashier_app/screens/penjualan_screen.dart';
 import 'package:cashier_app/screens/sale_history_screen.dart';
 import 'package:cashier_app/widgets/dashboard_widgets.dart';
@@ -106,7 +107,7 @@ class DashboardScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Card(
               child:
-                  LowStockWidget(ref.watch(lowStockProvider))),
+                  LowStockWidget(ref.watch(lowStockProductsProvider))),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/atk_constants.dart';
 
 class CategoryTabBar extends StatelessWidget {
   final List<String> categories;
@@ -14,7 +15,7 @@ class CategoryTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final allCategories = ['All', ...categories];
+    final allCategories = [AtkConstants.allCategory, ...categories];
     final colorScheme = Theme.of(context).colorScheme;
 
     return SizedBox(

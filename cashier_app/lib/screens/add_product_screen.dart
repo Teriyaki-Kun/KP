@@ -50,7 +50,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
         imageUrl: _imageUrlController.text.trim().isEmpty
             ? null
             : _imageUrlController.text.trim(),
-        isAvailable: _isAvailable,
+        isActive: _isAvailable,
       );
       await widget.service.addProduct(product);
       if (mounted) {

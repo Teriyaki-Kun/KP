@@ -2,54 +2,115 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/cart_item.dart';
 import '../models/product.dart';
 
-/// Manages the shopping cart state.
+/// Hasil aksi penambahan/perubahan jumlah item di keranjang.
+enum CartActionStatus {
+  ok,
+  outOfStock,
+  maxStockReached,
+}
+
+/// Mengelola state keranjang belanja dengan validasi stok barang.
 class CartNotifier extends StateNotifier<List<CartItem>> {
   CartNotifier() : super([]);
 
-  /// Add a product to the cart (or increment its quantity if already present).
-  void addProduct(Product product) {
+  /// Menambahkan 1 unit produk ke keranjang dengan pengecekan stok.
+  CartActionStatus addProduct(Product product) {
+    if (product.stock <= 0) {
+      return CartActionStatus.outOfStock;
+    }
+
     final index = state.indexWhere((ci) => ci.product.id == product.id);
     if (index >= 0) {
+      final current = state[index];
+      if (current.quantity >= product.stock) {
+        return CartActionStatus.maxStockReached;
+      }
       final updated = [...state];
-      updated[index] =
-          updated[index].copyWith(quantity: updated[index].quantity + 1);
+      updated[index] = current.copyWith(
+        product: product,
+        quantity: current.quantity + 1,
+      );
       state = updated;
-    } else {
-      state = [...state, CartItem(product: product)];
+      return CartActionStatus.ok;
     }
+
+    state = [...state, CartItem(product: product, quantity: 1)];
+    return CartActionStatus.ok;
   }
 
-  /// Remove a product entirely from the cart.
+  /// Menghapus produk dari keranjang.
   void removeProduct(String productId) {
     state = state.where((ci) => ci.product.id != productId).toList();
   }
 
-  /// Increment quantity of a product already in the cart.
-  void incrementQuantity(String productId) {
-    state = [
-      for (final ci in state)
-        if (ci.product.id == productId)
-          ci.copyWith(quantity: ci.quantity + 1)
-        else
-          ci,
-    ];
+  /// Menambah jumlah item sebanyak 1 (tidak boleh melebihi stok).
+  CartActionStatus incrementQuantity(String productId) {
+    final index = state.indexWhere((ci) => ci.product.id == productId);
+    if (index < 0) return CartActionStatus.ok;
+
+    final item = state[index];
+    if (item.product.stock <= 0) return CartActionStatus.outOfStock;
+    if (item.quantity >= item.product.stock) {
+      return CartActionStatus.maxStockReached;
+    }
+
+    final updated = [...state];
+    updated[index] = item.copyWith(quantity: item.quantity + 1);
+    state = updated;
+    return CartActionStatus.ok;
   }
 
-  /// Decrement quantity; removes the item if quantity reaches 0.
+  /// Mengurangi jumlah item sebanyak 1; menghapus item bila mencapai 0.
   void decrementQuantity(String productId) {
-    state = [
-      for (final ci in state)
-        if (ci.product.id == productId)
-          if (ci.quantity > 1) ci.copyWith(quantity: ci.quantity - 1)
-          // else: skip (effectively removing it)
-        else
-          ci,
-    ];
-    // Handle the case where item was removed (quantity was 1)
-    state = state.where((ci) => ci.quantity > 0).toList();
+    final next = <CartItem>[];
+    for (final ci in state) {
+      if (ci.product.id == productId) {
+        if (ci.quantity > 1) {
+          next.add(ci.copyWith(quantity: ci.quantity - 1));
+        }
+      } else {
+        next.add(ci);
+      }
+    }
+    state = next;
   }
 
-  /// Clear the entire cart.
+  /// Mengatur jumlah item secara langsung (mis. dari input angka di keranjang).
+  CartActionStatus setQuantity(String productId, int quantity) {
+    final index = state.indexWhere((ci) => ci.product.id == productId);
+    if (index < 0) return CartActionStatus.ok;
+
+    if (quantity <= 0) {
+      removeProduct(productId);
+      return CartActionStatus.ok;
+    }
+
+    final item = state[index];
+    if (item.product.stock <= 0) {
+      removeProduct(productId);
+      return CartActionStatus.outOfStock;
+    }
+
+    final clamped =
+        quantity > item.product.stock ? item.product.stock : quantity;
+    final updated = [...state];
+    updated[index] = item.copyWith(quantity: clamped);
+    state = updated;
+
+    return quantity > item.product.stock
+        ? CartActionStatus.maxStockReached
+        : CartActionStatus.ok;
+  }
+
+  /// Jumlah produk tertentu yang saat ini berada di keranjang.
+  int quantityOf(String productId) {
+    for (final ci in state) {
+      if (ci.product.id == productId) return ci.quantity;
+    }
+    return 0;
+  }
+
+  /// Kosongkan seluruh keranjang.
   void clear() => state = [];
 }
 
@@ -57,13 +118,13 @@ final cartProvider = StateNotifierProvider<CartNotifier, List<CartItem>>(
   (_) => CartNotifier(),
 );
 
-/// Total price of all items in the cart.
+/// Total harga semua item di keranjang.
 final cartTotalProvider = Provider<double>((ref) {
   final items = ref.watch(cartProvider);
   return items.fold<double>(0, (sum, ci) => sum + ci.subtotal);
 });
 
-/// Total number of individual items in the cart.
+/// Total jumlah unit semua item di keranjang.
 final cartItemCountProvider = Provider<int>((ref) {
   final items = ref.watch(cartProvider);
   return items.fold<int>(0, (sum, ci) => sum + ci.quantity);
