@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "269892001128",
-    "project_id": "cashier-app-c71c2",
-    "storage_bucket": "cashier-app-c71c2.firebasestorage.app"
+    "project_number": "191238475896",
+    "project_id": "kp-cashier-app",
+    "storage_bucket": "kp-cashier-app.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:269892001128:android:2e69460056a8f76bc04add",
+        "mobilesdk_app_id": "1:191238475896:android:433a0de219d9cd5571dd8d",
         "android_client_info": {
           "package_name": "com.example.cashier_app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDZvdLwGaHvjmtSwloY4nVzDUqWk11OtBU"
+          "current_key": "AIzaSyDVCQhaQLQj9vO5rrW6tS_vtkoYg9kBZ7I"
         }
       ],
       "services": {

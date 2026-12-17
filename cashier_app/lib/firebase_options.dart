@@ -38,47 +38,45 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDZvdLwGaHvjmtSwloY4nVzDUqWk11OtBU',
-    appId: '1:269892001128:android:2e69460056a8f76bc04add',
-    messagingSenderId: '269892001128',
-    projectId: 'cashier-app-c71c2',
-    storageBucket: 'cashier-app-c71c2.firebasestorage.app',
+    apiKey: 'AIzaSyDVCQhaQLQj9vO5rrW6tS_vtkoYg9kBZ7I',
+    appId: '1:191238475896:android:433a0de219d9cd5571dd8d',
+    messagingSenderId: '191238475896',
+    projectId: 'kp-cashier-app',
+    storageBucket: 'kp-cashier-app.firebasestorage.app',
   );
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDhQv2WCKzXOhSZYo20-WAvST0GV8zGoCs',
-    appId: '1:269892001128:web:92672d5e1292fd96c04add',
-    messagingSenderId: '269892001128',
-    projectId: 'cashier-app-c71c2',
-    authDomain: 'cashier-app-c71c2.firebaseapp.com',
-    storageBucket: 'cashier-app-c71c2.firebasestorage.app',
-    measurementId: 'G-H40DPZSMW0',
+    apiKey: 'AIzaSyAGkJcZSFTzEqwrX_Q3F5DA1Cgb3c5K6cM',
+    appId: '1:191238475896:web:bbb0c884579b1e9d71dd8d',
+    messagingSenderId: '191238475896',
+    projectId: 'kp-cashier-app',
+    authDomain: 'kp-cashier-app.firebaseapp.com',
+    storageBucket: 'kp-cashier-app.firebasestorage.app',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAiL7goXHd4YLK_MdsJeVtB4onj_DVMlAE',
-    appId: '1:269892001128:ios:e9c05b6351327296c04add',
-    messagingSenderId: '269892001128',
-    projectId: 'cashier-app-c71c2',
-    storageBucket: 'cashier-app-c71c2.firebasestorage.app',
+    apiKey: 'AIzaSyBuyQ3X8577FcD9yK5WP7qmWPr8g_RISgY',
+    appId: '1:191238475896:ios:13baf159a5e8663771dd8d',
+    messagingSenderId: '191238475896',
+    projectId: 'kp-cashier-app',
+    storageBucket: 'kp-cashier-app.firebasestorage.app',
     iosBundleId: 'com.example.cashierApp',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAiL7goXHd4YLK_MdsJeVtB4onj_DVMlAE',
-    appId: '1:269892001128:ios:e9c05b6351327296c04add',
-    messagingSenderId: '269892001128',
-    projectId: 'cashier-app-c71c2',
-    storageBucket: 'cashier-app-c71c2.firebasestorage.app',
+    apiKey: 'AIzaSyBuyQ3X8577FcD9yK5WP7qmWPr8g_RISgY',
+    appId: '1:191238475896:ios:13baf159a5e8663771dd8d',
+    messagingSenderId: '191238475896',
+    projectId: 'kp-cashier-app',
+    storageBucket: 'kp-cashier-app.firebasestorage.app',
     iosBundleId: 'com.example.cashierApp',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDhQv2WCKzXOhSZYo20-WAvST0GV8zGoCs',
-    appId: '1:269892001128:web:4b002191da45cbcbc04add',
-    messagingSenderId: '269892001128',
-    projectId: 'cashier-app-c71c2',
-    authDomain: 'cashier-app-c71c2.firebaseapp.com',
-    storageBucket: 'cashier-app-c71c2.firebasestorage.app',
-    measurementId: 'G-M7GSJS1SGM',
+    apiKey: 'AIzaSyAGkJcZSFTzEqwrX_Q3F5DA1Cgb3c5K6cM',
+    appId: '1:191238475896:web:36c6705ab146a6b571dd8d',
+    messagingSenderId: '191238475896',
+    projectId: 'kp-cashier-app',
+    authDomain: 'kp-cashier-app.firebaseapp.com',
+    storageBucket: 'kp-cashier-app.firebasestorage.app',
   );
 }
